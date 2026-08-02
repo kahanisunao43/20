@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Craft Your Surprise 🎈</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@400;600;800&display=swap');
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+            touch-action: manipulation;
+        }
+
+        h1, h2, h3, .heading-font {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Float & Dodge Animations */
+        .balloon-float {
+            animation: floatSlow 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes floatSlow {
+            0% { transform: translateY(0px) rotate(-2deg); }
+            100% { transform: translateY(-12px) rotate(2deg); }
+        }
+
+        .emoji-taunt-anim {
+            animation: emojiFly 1.2s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+            pointer-events: none;
+        }
+
+        @keyframes emojiFly {
+            0% { transform: scale(0.3) translateY(0) rotate(0deg); opacity: 0; }
+            40% { transform: scale(1.4) translateY(-30px) rotate(-15deg); opacity: 1; }
+            100% { transform: scale(1) translateY(-80px) rotate(15deg); opacity: 0; }
+        }
+
+        .pop-animation {
+            animation: popOut 0.3s ease-out forwards;
+        }
+
+        @keyframes popOut {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.3); }
+            100% { transform: scale(0); opacity: 0; }
+        }
+
+        /* Glassmorphism */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+    </style>
+</head>
+<body id="mainBody" class="bg-gradient-to-b from-rose-100 via-pink-50 to-red-100 min-h-screen text-gray-800 flex flex-col items-center justify-start p-3 sm:p-6">
+
+    <div id="creatorForm" class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-5 my-4 border border-rose-100">
+        <div class="text-center mb-6">
+            <span class="text-3xl">💌</span>
+            <h1 class="text-2xl font-bold text-rose-600 mt-1">Craft your Surprise! 🎈</h1>
+            <p class="text-xs text-gray-500 mt-0.5">Create a personalized celebration experience</p>
+        </div>
+
+        <div class="space-y-4">
+            <div>
+                <label class="block text-xs font-extrabold text-rose-900 mb-1">Who is this surprise for?</label>
+                <input type="text" id="recName" placeholder="e.g. Anya baby" class="w-full px-4 py-3 text-sm bg-rose-50/50 rounded-2xl border border-rose-200 focus:outline-none focus:ring-2 focus:ring-rose-400">
+            </div>
+
+            <div>
+                <label class="block text-xs font-extrabold text-rose-900 mb-1">What's the occasion?</label>
+                <select id="occasion" class="w-full px-4 py-3 text-sm bg-rose-50/50 rounded-2xl border border-rose-200 focus:outline-none focus:ring-2 focus:ring-rose-400">
+                    <option value="Girlfriend's Day">Girlfriend's Day ❤️</option>
+                    <option value="Birthday Celebration">Happy Birthday 🎉</option>
+                    <option value="Anniversary Special">Happy Anniversary 💍</option>
+                    <option value="Just For You">Just For You 💖</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-xs font-extrabold text-rose-900 mb-1">Main Profile Photo URL (Optional):</label>
+                <input type="url" id="profilePhotoUrl" placeholder="https://i.ibb.co/xyz/photo.jpg" class="w-full px-3 py-2.5 text-xs bg-rose-50/50 rounded-xl border border-rose-200 focus:outline-none focus:ring-2 focus:ring-rose-400">
+            </div>
+
+            <div>
+                <label class="block text-xs font-extrabold text-rose-900 mb-1">Background Music (MP3 Direct Link):</label>
+                <input type="url" id="bgMusicUrl" placeholder="https://example.com/song.mp3 (Optional)" class="w-full px-3 py-2.5 text-xs bg-rose-50/50 rounded-xl border border-rose-200 focus:outline-none focus:ring-2 focus:ring-rose-400">
+            </div>
+
+            <hr class="border-rose-100 my-4">
+
+            <div class="flex justify-between items-center mb-2">
+                <h2 class="text-sm font-extrabold text-rose-900">Surprise Balloon Notes</h2>
+                <span id="balloonCounter" class="text-xs bg-rose-100 text-rose-700 px-2.5 py-0.5 rounded-full font-bold">3 Balloons</span>
+            </div>
+            <p class="text-[11px] text-gray-500 mb-3">Add messages, photos & prank dodge settings for each balloon.</p>
+
+            <div id="balloonContainer" class="space-y-4">
+                </div>
+
+            <button type="button" id="addBalloonBtn" class="w-full py-3 bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs rounded-2xl border border-dashed border-rose-300 transition">
+                + Add Balloon Note
+            </button>
+
+            <hr class="border-rose-100 my-4">
+
+            <div>
+                <label class="block text-xs font-extrabold text-rose-900 mb-1">Final Celebration Message:</label>
+                <textarea id="finalMsg" rows="3" class="w-full p-3 text-xs bg-rose-50/50 rounded-2xl border border-rose-200 focus:outline-none focus:ring-2 focus:ring-rose-400">🎉 Celebrating You! You bring so much joy, love, and light into my life. Every moment with you is precious! ✨❤️</textarea>
+            </div>
+
+            <div class="pt-2 space-y-2">
+                <button type="button" id="previewBtn" class="w-full py-3.5 bg-gradient-to-r from-rose-500 to-pink-500 text-white font-extrabold text-sm rounded-2xl shadow-lg shadow-rose-200 hover:opacity-95 transition">
+                    Preview Surprise ✨
+                </button>
+                <button type="button" id="generateLinkBtn" class="w-full py-3 bg-purple-600 text-white font-bold text-xs rounded-2xl shadow hover:bg-purple-700 transition">
+                    🔗 Generate Shareable Link
+                </button>
+            </div>
+
+            <div id="linkResultBox" class="hidden mt-4 p-3 bg-purple-50 rounded-2xl border border-purple-200 text-center">
+                <p class="text-xs font-bold text-purple-900 mb-1">🎉 Surprise Link Ready!</p>
+                <input type="text" id="shareUrlInput" readonly class="w-full p-2 text-xs bg-white border border-purple-300 rounded-xl text-center mb-2">
+                <button type="button" id="copyLinkBtn" class="w-full py-2 bg-purple-600 text-white font-bold text-xs rounded-xl shadow">📋 Copy Link</button>
+            </div>
+        </div>
+    </div>
+
+
+    <div id="surpriseView" class="hidden w-full max-w-md flex flex-col items-center min-h-screen py-4">
+        
+        <button type="button" id="backToEditBtn" class="mb-3 py-1.5 px-4 bg-white/90 text-rose-600 font-bold text-xs rounded-full shadow border border-rose-200">
+            ✏️ Edit Surprise
+        </button>
+
+        <div id="coverScreen" class="w-full glass-card p-6 rounded-3xl text-center shadow-xl my-auto">
+            <p id="coverOccasion" class="text-sm font-extrabold text-rose-500 tracking-wide uppercase">Happy Girlfriend's Day</p>
+            <h1 id="coverName" class="text-2xl font-black text-rose-700 mt-1">Anya baby ✨</h1>
+
+            <div class="relative my-6 inline-block">
+                <span class="absolute -top-5 left-1/2 -translate-x-1/2 text-3xl z-10">👑</span>
+                <img id="coverPhoto" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400" class="w-28 h-28 rounded-full object-cover mx-auto border-4 border-white shadow-xl">
+                <div class="mt-3 inline-block bg-pink-100 text-pink-700 font-extrabold text-xs px-3 py-1 rounded-full border border-pink-200">
+                    You're a Queen 👑
+                </div>
+            </div>
+
+            <p class="text-xs text-gray-600 leading-relaxed mb-6 px-2">
+                I've prepared something special for you. Pop all the balloons on the next screen to uncover! 💘👇
+            </p>
+
+            <button type="button" id="startMagicBtn" class="w-full py-4 bg-gradient-to-r from-rose-500 to-pink-500 text-white font-black text-sm rounded-2xl shadow-xl shadow-rose-300 transform active:scale-95 transition">
+                Start the Magic ✨
+            </button>
+        </div>
+
+        <div id="balloonGameScreen" class="hidden w-full flex flex-col items-center">
+            <div class="text-center mb-3">
+                <h2 id="gameHeaderTitle" class="text-xl font-black text-rose-700">Pop the balloons, Anya baby! 🎈</h2>
+                <span id="remainingBadge" class="text-xs font-bold text-rose-500 bg-white/80 px-3 py-1 rounded-full shadow-sm border border-rose-100 inline-block mt-1">
+                    0 surprises remaining
+                </span>
+            </div>
+
+            <div id="balloonPlayArea" class="relative w-full h-[380px] bg-white/40 glass-card rounded-3xl border border-white/80 shadow-inner overflow-hidden mb-4">
+                </div>
+        </div>
+
+        <div id="noteModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+            <div class="bg-white rounded-3xl p-5 max-w-xs w-full text-center shadow-2xl relative border border-rose-100">
+                <button type="button" id="closeNoteModal" class="absolute top-3 right-3 w-7 h-7 bg-gray-100 text-gray-500 font-bold rounded-full text-xs flex items-center justify-center">✕</button>
+                
+                <div id="modalImgContainer" class="mb-3 hidden">
+                    <img id="modalImg" src="" class="w-full max-h-56 object-cover rounded-2xl shadow-md border border-rose-100">
+                </div>
+
+                <p id="modalMsgText" class="text-xs text-gray-700 font-semibold leading-relaxed my-3 italic px-1"></p>
+
+                <button type="button" id="modalNextBtn" class="w-full py-2.5 bg-rose-500 text-white font-bold text-xs rounded-xl shadow-md hover:bg-rose-600 transition">
+                    Next Surprise 🎈
+                </button>
+            </div>
+        </div>
+
+        <div id="finalScreen" class="hidden w-full glass-card p-6 rounded-3xl text-center shadow-2xl my-auto border border-white">
+            <span class="text-4xl block mb-2">🎉</span>
+            <h2 id="finalTitle" class="text-xl font-black text-rose-700 mb-3">Celebrating You! ✨</h2>
+            
+            <div class="bg-white/90 p-4 rounded-2xl shadow-inner border border-rose-100 mb-6">
+                <p id="finalTextDisplay" class="text-xs text-gray-700 font-medium leading-relaxed whitespace-pre-line"></p>
+            </div>
+
+            <div class="space-y-2">
+                <button type="button" id="replayBtn" class="w-full py-3 bg-rose-500 text-white font-extrabold text-xs rounded-xl shadow">
+                    🔄 Replay Surprise
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+
+    <script>
+        // Taunt Emojis List
+        const tauntEmojis = ['🙃', '🫠', '😅', '🫶🏻', '🐸', '😭', '🤣', '😱', '😼', '😈', '😏', '😤', '🤪', '🤭', '💩', '🤡'];
+        const balloonColors = [
+            'from-red-400 to-pink-500',
+            'from-pink-400 to-rose-500',
+            'from-purple-400 to-indigo-500',
+            'from-amber-300 to-orange-400',
+            'from-cyan-400 to-blue-500',
+            'from-emerald-300 to-teal-500'
+        ];
+
+        let balloonCount = 0;
+        let activeBgAudio = null;
+
+        // Audio Effects Generator (Web Audio API - No External Files Required)
+        let audioCtx = null;
+        function getAudioContext() {
+            if (!audioCtx) {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (AudioCtx) audioCtx = new AudioCtx();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+            return audioCtx;
+        }
+
+        function playPopSound() {
+            try {
+                const ctx = getAudioContext();
+                if (!ctx) return;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(350, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(700, ctx.currentTime + 0.08);
+                gain.gain.setValueAtTime(0.3, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.08);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.08);
+            } catch (e) {}
+        }
+
+        function playMissSound() {
+            try {
+                const ctx = getAudioContext();
+                if (!ctx) return;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(240, ctx.currentTime);
+                osc.frequency.linearRampToValueAtTime(120, ctx.currentTime + 0.1);
+                gain.gain.setValueAtTime(0.2, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.1);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.1);
+            } catch (e) {}
+        }
+
+        // Base64 Helpers
+        function utf8_to_b64(str) { return window.btoa(encodeURIComponent(str).replace(/%([0-9A-F]{2})/g, (m, p1) => String.fromCharCode('0x' + p1))); }
+        function b64_to_utf8(str) { return decodeURIComponent(Array.prototype.map.call(window.atob(str), c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join('')); }
+
+        // Add Balloon Input Entry in Creator Form
+        function addBalloonInput(msg = '', img = '', miss = 2, taunt = 'Oops! Pakad nahi paaye 😜') {
+            balloonCount++;
+            const container = document.getElementById('balloonContainer');
+            
+            const card = document.createElement('div');
+            card.className = "p-3.5 bg-rose-50/70 rounded-2xl border border-rose-200 relative text-left space-y-2";
+            card.id = `balloonCard_${balloonCount}`;
+            card.innerHTML = `
+                <div class="flex justify-between items-center">
+                    <span class="text-[11px] font-black text-rose-600 uppercase">Balloon ${balloonCount}</span>
+                    ${balloonCount > 1 ? `<button type="button" onclick="removeBalloonCard(${balloonCount})" class="text-[10px] text-red-500 font-bold">Remove</button>` : ''}
+                </div>
+                
+                <div>
+                    <label class="text-[10px] font-bold text-gray-600 block">Surprise Message:</label>
+                    <input type="text" class="b-msg w-full p-2 text-xs bg-white rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-rose-400" placeholder="e.g. Aap world ki sabse pyaari ho! ❤️" value="${msg}">
+                </div>
+
+                <div>
+                    <label class="text-[10px] font-bold text-gray-600 block">Surprise Image URL (Optional):</label>
+                    <input type="url" class="b-img w-full p-2 text-xs bg-white rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-rose-400" placeholder="https://i.ibb.co/photo.jpg" value="${img}">
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <div>
+                        <label class="text-[10px] font-bold text-gray-600 block">Kitni baar dodge kare?</label>
+                        <input type="number" class="b-miss w-full p-1.5 text-xs bg-white rounded-xl border border-gray-200 focus:outline-none" value="${miss}" min="0" max="6">
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-bold text-gray-600 block">Taunt Message:</label>
+                        <input type="text" class="b-taunt w-full p-1.5 text-xs bg-white rounded-xl border border-gray-200 focus:outline-none" value="${taunt}">
+                    </div>
+                </div>
+            `;
+            container.appendChild(card);
+            updateBalloonCounter();
+        }
+
+        function removeBalloonCard(id) {
+            const card = document.getElementById(`balloonCard_${id}`);
+            if (card) {
+                card.remove();
+                updateBalloonCounter();
+            }
+        }
+
+        function updateBalloonCounter() {
+            const total = document.querySelectorAll('#balloonContainer > div').length;
+            document.getElementById('balloonCounter').innerText = `${total} Balloons`;
+        }
+
+        // Collect Form Data
+        function getFormData() {
+            const name = document.getElementById('recName').value.trim();
+            const occasion = document.getElementById('occasion').value;
+            const photo = document.getElementById('profilePhotoUrl').value.trim();
+            const bgMusic = document.getElementById('bgMusicUrl').value.trim();
+            const finalMsg = document.getElementById('finalMsg').value.trim();
+
+            if (!name) {
+                alert("Kripya receiver ka naam daalein!");
+                return null;
+            }
+
+            const msgInputs = document.querySelectorAll('.b-msg');
+            const imgInputs = document.querySelectorAll('.b-img');
+            const missInputs = document.querySelectorAll('.b-miss');
+            const tauntInputs = document.querySelectorAll('.b-taunt');
+
+            let balloons = [];
+            for (let i = 0; i < msgInputs.length; i++) {
+                let m = msgInputs[i].value.trim();
+                let img = imgInputs[i].value.trim();
+                let miss = parseInt(missInputs[i].value) || 0;
+                let taunt = tauntInputs[i].value.trim() || "Miss ho gaya! 🤪";
+
+                if (m !== "" || img !== "") {
+                    balloons.push({ msg: m, img, missCount: miss, currentMisses: miss, taunt });
+                }
+            }
+
+            if (balloons.length === 0) {
+                alert("Kam se kam ek Balloon Surprise Message zaroor likhein!");
+                return null;
+            }
+
+            return { name, occasion, photo, bgMusic, finalMsg, balloons };
+        }
+
+        // Setup Interactive Surprise UI
+        let currentData = null;
+        let activeBalloons = 0;
+
+        function loadSurpriseUI(data) {
+            currentData = data;
+            
+            document.getElementById('coverName').innerText = data.name + " ✨";
+            document.getElementById('coverOccasion').innerText = data.occasion;
+            document.getElementById('gameHeaderTitle').innerText = `Pop the balloons, ${data.name}! 🎈`;
+
+            if (data.photo && data.photo !== "") {
+                document.getElementById('coverPhoto').src = data.photo;
+            }
+
+            document.getElementById('finalTextDisplay').innerText = data.finalMsg;
+
+            // Reset Screens
+            document.getElementById('coverScreen').classList.remove('hidden');
+            document.getElementById('balloonGameScreen').classList.add('hidden');
+            document.getElementById('finalScreen').classList.add('hidden');
+        }
+
+        function startBalloonGame() {
+            document.getElementById('coverScreen').classList.add('hidden');
+            document.getElementById('balloonGameScreen').classList.remove('hidden');
+
+            // Play background music if provided
+            if (currentData.bgMusic) {
+                try {
+                    if (activeBgA
